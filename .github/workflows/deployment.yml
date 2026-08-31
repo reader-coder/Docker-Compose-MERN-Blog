@@ -54,10 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Debug OIDC
-        uses: github/actions-oidc-debugger@main  
+        uses: actions/checkout@v4  
 
       #Authenticate to AWS using ODIC
       - name: Configure AWS Credentials via ODIC
