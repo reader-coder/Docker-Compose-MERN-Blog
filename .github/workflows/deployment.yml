@@ -56,12 +56,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4  
 
-      #Authenticate to AWS using ODIC
-      - name: Configure AWS Credentials via ODIC
+      #Authenticate to AWS using OIDC
+      - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::542337759189:role/GitHub_OIDC
-          aws-region: us-east-1
+          aws-region: ap-south-1
 
       # Update local kubeconfig to connect
       - name: Test AWS access
