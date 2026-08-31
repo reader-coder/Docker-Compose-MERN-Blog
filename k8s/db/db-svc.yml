@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: db
+spec:
+  type: ExternalName
+  externalName: nodeexpress.izs3w.mongodb.net

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+  namespace: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: DOCKERHUB_USERNAME/mern-blog-api:GITHUB_SHA
+        ports:
+        - containerPort: 5000
+        env:
+          - name: PORT
+            value: "5000"
+          - name: MONGODB_URI
+            valueFrom:
+              secretKeyRef:
+                name: backend-secret            
+                key: MONGODB_URI
+          - name: CLIENT_ORIGIN
+            valueFrom:
+              secretKeyRef:
+                name: backend-secret            
+                key: CLIENT_ORIGIN
+
