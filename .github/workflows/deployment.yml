@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    
 
 #OIDC permissions
 permissions:
@@ -53,6 +55,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Debug OIDC
+        uses: github/actions-oidc-debugger@main  
 
       #Authenticate to AWS using ODIC
       - name: Configure AWS Credentials via ODIC
