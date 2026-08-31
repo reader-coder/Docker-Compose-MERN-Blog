@@ -58,7 +58,7 @@ jobs:
       - name: Configure AWS Credentials via ODIC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-asume: arn:aws:iam::542337759189:role/GitHub_OIDC
+          role-to-assume: arn:aws:iam::542337759189:role/GitHub_OIDC
           aws-region: us-east-1
 
       # Update local kubeconfig to connect
