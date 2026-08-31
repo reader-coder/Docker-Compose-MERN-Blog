@@ -56,7 +56,7 @@ jobs:
 
       #Authenticate to AWS using ODIC
       - name: Configure AWS Credentials via ODIC
-        uses: aws-actions/configure-aws-credentisls@v4
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-asume: arn:aws:iam::542337759189:role/GitHub_OIDC
           aws-region: us-east-1
