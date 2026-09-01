@@ -21,36 +21,36 @@ jobs:
       - name: Test
         run: echo "This is a test"
 
-  # build:
-  #   needs: test
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v7
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
 
-  #     - name: Login to Docker Hub
-  #       uses: docker/login-action@v4
-  #       with:
-  #         username: ${{ vars.DOCKERHUB_USERNAME }}
-  #         password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Login to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-  #     - name: Build backend image
-  #       run: |
-  #         cd backend
-  #         docker build -t ${{ vars.DOCKERHUB_USERNAME }}/mern-blog-api:${{ github.sha }} .
+      - name: Build backend image
+        run: |
+          cd backend
+          docker build -t ${{ vars.DOCKERHUB_USERNAME }}/mern-blog-api:${{ github.sha }} .
 
-  #     - name: Build frontend image
-  #       run: |
-  #         cd frontend
-  #         docker build -t ${{ vars.DOCKERHUB_USERNAME }}/mern-blog-frontend:${{ github.sha }} .
+      - name: Build frontend image
+        run: |
+          cd frontend
+          docker build -t ${{ vars.DOCKERHUB_USERNAME }}/mern-blog-frontend:${{ github.sha }} .
 
-  #     - name: Push to Docker Hub Registry
-  #       run: |
-  #         docker push ${{vars.DOCKERHUB_USERNAME}}/mern-blog-api:${{ github.sha }} 
-  #         docker push ${{vars.DOCKERHUB_USERNAME}}/mern-blog-frontend:${{ github.sha }}
+      - name: Push to Docker Hub Registry
+        run: |
+          docker push ${{vars.DOCKERHUB_USERNAME}}/mern-blog-api:${{ github.sha }} 
+          docker push ${{vars.DOCKERHUB_USERNAME}}/mern-blog-frontend:${{ github.sha }}
 
   deploy:
-    # needs: build
+    needs: build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -62,7 +62,20 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::542337759189:role/GitHub_OIDC
           aws-region: ap-south-1
-
-      # Update local kubeconfig to connect
-      - name: Test AWS access
-        run: aws sts get-caller-identity
+      
+      - name: Replace variables
+        run: |
+          sed -i "s|DOCKER_USERNAME|${{vars.DOCKERHUB_USERNAME}}|" k8s/frontend/frontend-deployment.yml
+          sed -i "s|GITHUB_SHA|${{ github.sha }}|" k8s/frontend/frontend-deployment.yml
+          sed -i "s|DOCKER_USERNAME|${{vars.DOCKERHUB_USERNAME}}|" k8s/backend/backend-deployment.yml
+          sed -i "s|GITHUB_SHA|${{ github.sha }}|" k8s/backend/backend-deployment.yml
+        
+      - name: Create backend secret
+        env:
+           MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+             kubectl create secret generic backend-secret \
+             --namespace backend \
+             --from-literal="MONGODB_URI=$MONGODB_URI" \
+             --dry-run=client \
+             -o yaml | kubectl apply -f -
